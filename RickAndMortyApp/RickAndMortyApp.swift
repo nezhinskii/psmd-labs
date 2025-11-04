@@ -9,11 +9,12 @@ import SwiftUI
 
 @main
 struct RickAndMortyApp: App {
-    @StateObject private var container = DIContainer()
-
+    @StateObject private var networkChecker = NetworkChecker.shared
+    
     var body: some Scene {
         WindowGroup {
-            CharacterListView(viewModel: container.makeListViewModel())
+            CharacterListView()
+                .networkToastOverlay()
         }
     }
 }

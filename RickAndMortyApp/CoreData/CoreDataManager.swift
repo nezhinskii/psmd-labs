@@ -26,32 +26,36 @@ final class CoreDataManager {
         container.viewContext
     }
     
-    func save() {
-        if context.hasChanges {
-            try? context.save()
-        }
+    private var backgroundContext: NSManagedObjectContext {
+        container.newBackgroundContext()
     }
     
-    func save(characters: [Character], page: Int, nextURL: URL?) {
-        let context = self.context
+    func save(characters: [Character], page: Int, nextURL: URL?) async {
+        let context = backgroundContext
         
-        let pageFetch: NSFetchRequest<PageEntity> = PageEntity.fetchRequest()
-        pageFetch.predicate = NSPredicate(format: "page == %d", Int64(page))
-        if let oldPage = try? context.fetch(pageFetch).first {
-            context.delete(oldPage)
+        await context.perform{
+            let pageFetch: NSFetchRequest<PageEntity> = PageEntity.fetchRequest()
+            pageFetch.predicate = NSPredicate(format: "page == %d", Int64(page))
+            if let oldPage = try? context.fetch(pageFetch).first {
+                context.delete(oldPage)
+            }
+            
+            let characterIds = characters.map { $0.id }
+            for character in characters {
+                _ = character.toEntity(in: context) // upsert по id
+            }
+            
+            let pageEntity = PageEntity(context: context)
+            pageEntity.page = Int64(page)
+            pageEntity.characterIdsArray = characterIds
+            pageEntity.nextURL = nextURL?.absoluteString
+            
+            do {
+                try context.save()
+            } catch {
+                print("Save error: \(error)")
+            }
         }
-        
-        let characterIds = characters.map { $0.id }
-        for character in characters {
-            _ = character.toEntity(in: context) // upsert по id
-        }
-        
-        let pageEntity = PageEntity(context: context)
-        pageEntity.page = Int64(page)
-        pageEntity.characterIdsArray = characterIds
-        pageEntity.nextURL = nextURL?.absoluteString
-        
-        save()
     }
     
     func getPage(_ page: Int) -> CharacterPage? {

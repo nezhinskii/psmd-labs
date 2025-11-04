@@ -16,7 +16,6 @@ final class APIClient: APIClientProtocol {
         guard let http = response as? HTTPURLResponse, 200..<300 ~= http.statusCode else {
             throw URLError(.badServerResponse)
         }
-        
         return try JSONDecoder().decode(T.self, from: data)
     }
 }

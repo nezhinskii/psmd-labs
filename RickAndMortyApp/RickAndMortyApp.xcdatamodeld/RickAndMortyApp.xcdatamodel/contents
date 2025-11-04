@@ -11,16 +11,31 @@
         <attribute name="originURL" optional="YES" attributeType="String"/>
         <attribute name="species" attributeType="String"/>
         <attribute name="status" attributeType="String"/>
+        <uniquenessConstraints>
+            <uniquenessConstraint>
+                <constraint value="id"/>
+            </uniquenessConstraint>
+        </uniquenessConstraints>
     </entity>
     <entity name="LocationEntity" representedClassName="LocationEntity" syncable="YES">
         <attribute name="dimension" attributeType="String"/>
         <attribute name="id" attributeType="Integer 64" defaultValueString="0" usesScalarValueType="YES"/>
         <attribute name="name" attributeType="String"/>
         <attribute name="type" attributeType="String"/>
+        <uniquenessConstraints>
+            <uniquenessConstraint>
+                <constraint value="id"/>
+            </uniquenessConstraint>
+        </uniquenessConstraints>
     </entity>
     <entity name="PageEntity" representedClassName="PageEntity" syncable="YES">
         <attribute name="characterIds" attributeType="Binary"/>
         <attribute name="nextURL" optional="YES" attributeType="String"/>
         <attribute name="page" attributeType="Integer 64" defaultValueString="0" usesScalarValueType="YES"/>
+        <uniquenessConstraints>
+            <uniquenessConstraint>
+                <constraint value="page"/>
+            </uniquenessConstraint>
+        </uniquenessConstraints>
     </entity>
 </model>

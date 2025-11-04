@@ -13,7 +13,10 @@ struct APICharacterResponse: Decodable {
 }
 
 struct APIInfo: Decodable {
-    let next: URL?
+    let count: Int
+    let pages: Int
+    let next: String?
+    let prev: String?
 }
 
 struct APICharacter: Decodable {
@@ -25,20 +28,20 @@ struct APICharacter: Decodable {
     let gender: String
     let origin: APIOrigin
     let location: APILocation
-    let image: URL
-    let episode: [URL]
-    let url: URL
+    let image: String
+    let episode: [String]
+    let url: String
     let created: String
 }
 
 struct APIOrigin: Decodable {
     let name: String
-    let url: URL
+    let url: String?
 }
 
 struct APILocation: Decodable {
     let name: String
-    let url: URL
+    let url: String?
 }
 
 extension APICharacter {
@@ -49,11 +52,11 @@ extension APICharacter {
             status: status,
             species: species,
             gender: gender,
-            imageURL: image,
-            originURL: origin.url,
-            locationURL: location.url,
-            originId: Character.extractId(from: origin.url),
-            locationId: Character.extractId(from: location.url)
+            imageURL: URL(string: image),
+            originURL: URL(string: origin.url ?? ""),
+            locationURL: URL(string: location.url ?? ""),
+            originId: Character.extractId(from: URL(string: origin.url ?? "")),
+            locationId: Character.extractId(from: URL(string: location.url ?? ""))
         )
     }
 }

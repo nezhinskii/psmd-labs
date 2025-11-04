@@ -10,20 +10,17 @@ import Foundation
 final class CharacterRepositoryImpl: CharacterRepository {
     private let api: APIClientProtocol
     private let coreData: CoreDataManager
-    private let networkChecker: NetworkCheckerProtocol
+    private let networkChecker: NetworkChecker
 
     init(
         api: APIClientProtocol,
         coreData: CoreDataManager,
-        networkChecker: NetworkCheckerProtocol
+        networkChecker: NetworkChecker
     ) {
         self.api = api
         self.coreData = coreData
         self.networkChecker = networkChecker
     }
-    
-    static let baseURL = URL(string: "https://rickandmortyapi.com/api")!
-    static let characters = baseURL.appendingPathComponent("character")
 
     func fetchPage(_ page: Int) async throws -> CharacterPage {
         var url: URL {
@@ -32,18 +29,18 @@ final class CharacterRepositoryImpl: CharacterRepository {
             return components.url!
         }
         
-        if networkChecker.isNetworkAvailable {
+        if await self.networkChecker.isNetworkAvailable {
             let response = try await api.get(APICharacterResponse.self, url: url)
             
             let characters = response.results.map { $0.toDomain() }
             
-            coreData.save(
+            await coreData.save(
                 characters: characters,
                 page: page,
-                nextURL: response.info.next
+                nextURL: URL(string: response.info.next ?? "")
             )
             
-            return CharacterPage(characters: characters, nextPageURL: response.info.next)
+            return CharacterPage(characters: characters, nextPageURL: URL(string: response.info.next ?? ""))
         } else {
             guard let cached = coreData.getPage(page) else {
                 throw NSError(

@@ -4,19 +4,20 @@
 //
 //  Created by ymayma on 03.11.2025.
 //
+
 import Foundation
 
-@MainActor
-final class DIContainer: ObservableObject {
+final class DIContainer {
+    static let shared = DIContainer()
+    
     private let repository: CharacterRepository
     
-    init() {
+    private init() {
         let api = APIClient()
-        let networkChecker = NetworkChecker()
-        let coreData = CoreDataManager.shared
+        let networkChecker = NetworkChecker.shared
         self.repository = CharacterRepositoryImpl(
             api: api,
-            coreData: coreData,
+            coreData: CoreDataManager.shared,
             networkChecker: networkChecker
         )
     }

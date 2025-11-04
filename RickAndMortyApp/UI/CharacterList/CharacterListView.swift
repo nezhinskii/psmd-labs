@@ -10,11 +10,134 @@ import SwiftUI
 struct CharacterListView: View {
     @StateObject private var viewModel: CharacterListViewModel
         
-    init(viewModel: CharacterListViewModel) {
-        _viewModel = StateObject(wrappedValue: viewModel)
+    init() {
+        _viewModel = StateObject(wrappedValue: DIContainer.shared.makeListViewModel())
     }
+
     
     var body: some View {
-        Text("")
+        NavigationStack {
+            Group {
+                if viewModel.characters.isEmpty && viewModel.isLoading {
+                    ProgressView("Loading...")
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                } else if !viewModel.characters.isEmpty {
+                    characterList
+                } else if let error = viewModel.errorMessage {
+                    errorView(message: error)
+                } else {
+                    emptyView
+                }
+            }
+            .navigationTitle("Rick and Morty Characters")
+            .navigationBarTitleDisplayMode(.inline)
+            .task {
+                await viewModel.loadInitial()
+            }
+            .refreshable {
+                Task {
+                    await viewModel.refresh()
+                }
+            }
+        }
+    }
+    
+
+    private var characterList: some View {
+        List(viewModel.characters) { character in
+            CharacterRow(character: character)
+                .onAppear {
+                    Task{
+                        await viewModel.loadMoreIfNeeded(lastCharacter: character)
+                    }
+                }
+        }
+        .overlay(alignment: .bottom) {
+            if viewModel.isLoading && !viewModel.characters.isEmpty {
+                ProgressView()
+                    .padding()
+            }
+        }
+    }
+    
+    private func errorView(message: String) -> some View {
+        VStack(spacing: 16) {
+            Image(systemName: "exclamationmark.triangle")
+                .font(.largeTitle)
+                .foregroundColor(.orange)
+            Text(message)
+                .multilineTextAlignment(.center)
+                .foregroundColor(.secondary)
+            Button("Try again") {
+                Task { await viewModel.refresh() }
+            }
+            .buttonStyle(.borderedProminent)
+        }
+        .padding()
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+    
+    private var emptyView: some View {
+        VStack(spacing: 16) {
+            Image(systemName: "person.3")
+                .font(.largeTitle)
+                .foregroundColor(.secondary)
+            Text("No data in cache")
+                .foregroundColor(.secondary)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+}
+
+struct CharacterRow: View {
+    let character: Character
+    
+    var body: some View {
+        HStack(spacing: 12) {
+            AsyncImage(url: character.imageURL) { image in
+                image
+                    .resizable()
+                    .scaledToFill()
+            } placeholder: {
+                Color.gray.opacity(0.3)
+            }
+            .frame(width: 60, height: 60)
+            .clipShape(Circle())
+            
+            VStack(alignment: .leading, spacing: 4) {
+                Text(character.name)
+                    .font(.headline)
+                    .lineLimit(1)
+                
+                HStack {
+                    statusBadge
+                    Text(character.species)
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                }
+            }
+            
+            Spacer()
+        }
+        .padding(.vertical, 4)
+    }
+    
+    private var statusBadge: some View {
+        HStack(spacing: 4) {
+            Circle()
+                .fill(statusColor)
+                .frame(width: 8, height: 8)
+            Text(character.status)
+                .font(.caption)
+                .foregroundColor(.secondary)
+        }
+    }
+    
+    private var statusColor: Color {
+        switch character.status {
+        case "Alive": return .green
+        case "Dead": return .red
+        default: return .gray
+        }
     }
 }
