@@ -6,9 +6,11 @@
 //
 import Foundation
 import SwiftUI
+import Kingfisher
 
 struct CharacterListView: View {
     @StateObject private var viewModel: CharacterListViewModel
+    @ObservedObject private var networkChecker: NetworkChecker = DIContainer.shared.sharedNetworkChecker
         
     init() {
         _viewModel = StateObject(wrappedValue: DIContainer.shared.makeListViewModel())
@@ -58,6 +60,12 @@ struct CharacterListView: View {
                     .padding()
             }
         }
+        .onReceive(networkChecker.$toastMessage) { message in
+            guard message != nil else { return }
+            Task {
+                await viewModel.onConnectionRestored()
+            }
+        }
     }
     
     private func errorView(message: String) -> some View {
@@ -94,27 +102,24 @@ struct CharacterRow: View {
     
     var body: some View {
         HStack(spacing: 12) {
-            AsyncImage(url: character.imageURL) { image in
-                image
-                    .resizable()
-                    .scaledToFill()
-            } placeholder: {
-                Color.gray.opacity(0.3)
-            }
-            .frame(width: 60, height: 60)
-            .clipShape(Circle())
+            KFImage(character.imageURL)
+                .placeholder {
+                    Color.gray.opacity(0.3)
+                }
+                .resizable()
+                .scaledToFill()
+                .frame(width: 60, height: 60)
+                .clipShape(Circle())
             
             VStack(alignment: .leading, spacing: 4) {
                 Text(character.name)
                     .font(.headline)
                     .lineLimit(1)
                 
-                HStack {
-                    statusBadge
-                    Text(character.species)
-                        .font(.caption)
-                        .foregroundColor(.secondary)
-                }
+                statusBadge
+                Text(character.species)
+                    .font(.caption)
+                    .foregroundColor(.secondary)
             }
             
             Spacer()

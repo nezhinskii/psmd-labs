@@ -31,9 +31,9 @@ final class NetworkChecker: ObservableObject {
                 self?.isNetworkAvailable = nowAvailable
                 
                 if nowAvailable && !wasAvailable {
-                    self?.show("Network connection restored", duration: 2.0)
+                    self?.show("Internet connection restored", duration: 2.0)
                 } else if !nowAvailable && wasAvailable {
-                    self?.show("Network connection lost", duration: 2.0)
+//                    self?.show("Network connection lost", duration: 2.0)
                 }
             }
         }

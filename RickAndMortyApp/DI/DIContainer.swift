@@ -12,9 +12,16 @@ final class DIContainer {
     
     private let repository: CharacterRepository
     
+    private let networkChecker = NetworkChecker.shared
+        
+    var sharedNetworkChecker: NetworkChecker {
+        get {
+            return networkChecker
+        }
+    }
+    
     private init() {
         let api = APIClient()
-        let networkChecker = NetworkChecker.shared
         self.repository = CharacterRepositoryImpl(
             api: api,
             coreData: CoreDataManager.shared,

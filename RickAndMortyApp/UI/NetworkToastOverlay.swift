@@ -8,27 +8,52 @@
 import SwiftUI
 
 struct NetworkToastOverlay: ViewModifier {
-    var networkChecker: NetworkChecker = NetworkChecker.shared
+    @ObservedObject	var networkChecker: NetworkChecker = DIContainer.shared.sharedNetworkChecker
     
     func body(content: Content) -> some View {
         ZStack {
             content
             
+            if !networkChecker.isNetworkAvailable {
+                offlineBanner()
+                    .zIndex(1)
+            }
+            
             if let message = networkChecker.toastMessage {
-                VStack {
-                    Spacer()
-                    Text(message)
-                        .padding()
-                        .background(networkChecker.isNetworkAvailable ? Color.green.opacity(0.7) : Color.red.opacity(0.7))
-                        .foregroundColor(.white)
-                        .cornerRadius(8)
-                        .padding()
-                        .transition(.move(edge: .bottom).combined(with: .opacity))
-                }
-                .zIndex(1)
+                restoreBanner(message: message)
+                    .zIndex(2)
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
             }
         }
         .animation(.easeInOut, value: networkChecker.toastMessage)
+    }
+    
+    private func offlineBanner() -> some View {
+        VStack {
+            Spacer()
+            Text("No Internet Connection")
+            .padding()
+            .frame(maxWidth: .infinity)
+            .background(Color.red.opacity(0.85))
+            .foregroundColor(.white)
+            .cornerRadius(8)
+            .padding(.horizontal)
+            .padding(.bottom, 10)
+        }
+    }
+    
+    private func restoreBanner(message: String) -> some View {
+        VStack {
+            Spacer()
+            Text(message)
+            .padding()
+            .frame(maxWidth: .infinity)
+            .background(Color.green.opacity(0.85))
+            .foregroundColor(.white)
+            .cornerRadius(8)
+            .padding(.horizontal)
+            .padding(.bottom, 10)
+        }
     }
 }
 

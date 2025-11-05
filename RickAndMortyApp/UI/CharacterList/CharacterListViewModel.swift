@@ -29,9 +29,13 @@ final class CharacterListViewModel: ObservableObject {
         await loadPage(1)
     }
     
+    func onConnectionRestored() async {
+        await loadPage(currentPage + 1)
+    }
+    
     func loadMoreIfNeeded(lastCharacter: Character) async {
-        guard canLoadMore, !isLoading else { return }
         guard characters.last?.id == lastCharacter.id else { return }
+        guard canLoadMore, !isLoading else { return }
         await loadPage(currentPage + 1)
     }
     

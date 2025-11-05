@@ -6,6 +6,10 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		555A533C2EBB708C007701EE /* Kingfisher in Frameworks */ = {isa = PBXBuildFile; productRef = 555A533B2EBB708C007701EE /* Kingfisher */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXFileReference section */
 		55C47C582EB8C1B7001FA483 /* RickAndMortyApp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = RickAndMortyApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
@@ -23,6 +27,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				555A533C2EBB708C007701EE /* Kingfisher in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -65,6 +70,7 @@
 			);
 			name = RickAndMortyApp;
 			packageProductDependencies = (
+				555A533B2EBB708C007701EE /* Kingfisher */,
 			);
 			productName = RickAndMortyApp;
 			productReference = 55C47C582EB8C1B7001FA483 /* RickAndMortyApp.app */;
@@ -94,6 +100,9 @@
 			);
 			mainGroup = 55C47C4F2EB8C1B7001FA483;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				555A533A2EBB708C007701EE /* XCRemoteSwiftPackageReference "Kingfisher" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 55C47C592EB8C1B7001FA483 /* Products */;
 			projectDirPath = "";
@@ -322,6 +331,25 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		555A533A2EBB708C007701EE /* XCRemoteSwiftPackageReference "Kingfisher" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/onevcat/Kingfisher.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 8.6.1;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		555A533B2EBB708C007701EE /* Kingfisher */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 555A533A2EBB708C007701EE /* XCRemoteSwiftPackageReference "Kingfisher" */;
+			productName = Kingfisher;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 55C47C502EB8C1B7001FA483 /* Project object */;
 }

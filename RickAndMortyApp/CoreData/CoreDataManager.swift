@@ -40,9 +40,26 @@ final class CoreDataManager {
                 context.delete(oldPage)
             }
             
-            let characterIds = characters.map { $0.id }
-            for character in characters {
-                _ = character.toEntity(in: context) // upsert по id
+            let characterIds: [Int] = characters.compactMap { character in
+                let fetch: NSFetchRequest<CharacterEntity> = CharacterEntity.fetchRequest()
+                fetch.predicate = NSPredicate(format: "id == %d", Int64(character.id))
+                fetch.fetchLimit = 1
+                
+                if let existing = try? context.fetch(fetch).first {
+                    existing.name = character.name
+                    existing.status = character.status
+                    existing.species = character.species
+                    existing.gender = character.gender
+                    existing.imageURL = character.imageURL?.absoluteString
+                    existing.originURL = character.originURL?.absoluteString
+                    existing.locationURL = character.locationURL?.absoluteString
+                    existing.originId = Int64(character.originId ?? 0)
+                    existing.locationId = Int64(character.locationId ?? 0)
+                    return Int(existing.id)
+                } else {
+                    let entity = character.toEntity(in: context)
+                    return character.id
+                }
             }
             
             let pageEntity = PageEntity(context: context)
