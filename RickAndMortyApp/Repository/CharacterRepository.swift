@@ -10,5 +10,5 @@ import Foundation
 protocol CharacterRepository {
     func fetchPage(_ page: Int) async throws -> CharacterPage
     func fetchCharacter(id: Int) async throws -> Character
-    func fetchLocation(from url: URL) async throws -> Location
+    func fetchLocation(id: Int) async throws -> Location
 }

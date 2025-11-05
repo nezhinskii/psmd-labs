@@ -32,4 +32,8 @@ final class DIContainer {
     func makeListViewModel() -> CharacterListViewModel {
         CharacterListViewModel(repository: repository)
     }
+    
+    func makeDetailViewModel(for characterId: Int) -> CharacterDetailViewModel {
+        CharacterDetailViewModel(repository: repository, characterId: characterId)
+    }
 }

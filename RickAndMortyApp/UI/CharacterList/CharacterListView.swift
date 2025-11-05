@@ -99,13 +99,18 @@ struct CharacterListView: View {
 
 struct CharacterRow: View {
     let character: Character
-    
+        
     var body: some View {
+        NavigationLink(destination: CharacterDetailView(characterId: character.id)) {
+            rowContent
+        }
+        .buttonStyle(PlainButtonStyle())
+    }
+    
+    private var rowContent: some View {
         HStack(spacing: 12) {
             KFImage(character.imageURL)
-                .placeholder {
-                    Color.gray.opacity(0.3)
-                }
+                .placeholder { Color.gray.opacity(0.3) }
                 .resizable()
                 .scaledToFill()
                 .frame(width: 60, height: 60)

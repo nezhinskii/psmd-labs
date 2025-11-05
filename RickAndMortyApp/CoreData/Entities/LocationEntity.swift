@@ -54,3 +54,11 @@ extension Location {
         return entity
     }
 }
+
+extension LocationEntity {
+    func update(from location: Location) {
+        self.name = location.name
+        self.type = location.type
+        self.dimension = location.dimension
+    }
+}

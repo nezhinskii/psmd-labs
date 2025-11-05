@@ -20,11 +20,10 @@ final class CharacterListViewModel: ObservableObject {
         self.repository = repository
     }
     
+    @MainActor
     func loadInitial() async {
         currentPage = 1
-        await MainActor.run {
-            characters = []
-        }
+        characters = []
         canLoadMore = true
         await loadPage(1)
     }
@@ -41,32 +40,25 @@ final class CharacterListViewModel: ObservableObject {
     
     func refresh() async { await loadInitial() }
     
+    @MainActor
     private func loadPage(_ page: Int) async {
-        await MainActor.run {
-            isLoading = true
-            errorMessage = nil
-        }
+        isLoading = true
+        errorMessage = nil
         
         do {
             let pageData = try await repository.fetchPage(page)
-            await MainActor.run {
-                if page == 1 {
-                    characters = pageData.characters
-                } else {
-                    characters.append(contentsOf: pageData.characters)
-                }
-                currentPage = page
-                canLoadMore = pageData.nextPageURL != nil
+            if page == 1 {
+                characters = pageData.characters
+            } else {
+                characters.append(contentsOf: pageData.characters)
             }
+            currentPage = page
+            canLoadMore = pageData.nextPageURL != nil
         } catch {
-            await MainActor.run {
-                errorMessage = "Error loading: \(error.localizedDescription)"
-                if page == 1 { characters = [] }
-            }
+            errorMessage = "Error loading: \(error.localizedDescription)"
+            if page == 1 { characters = [] }
             canLoadMore = false
         }
-        await MainActor.run {
-            isLoading = false
-        }
+        isLoading = false
     }
 }

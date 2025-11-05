@@ -82,3 +82,17 @@ extension Character {
         return entity
     }
 }
+
+extension CharacterEntity {
+    func update(from character: Character) {
+        self.name = character.name
+        self.status = character.status
+        self.species = character.species
+        self.gender = character.gender
+        self.imageURL = character.imageURL?.absoluteString
+        self.originURL = character.originURL?.absoluteString
+        self.locationURL = character.locationURL?.absoluteString
+        self.originId = Int64(character.originId ?? 0)
+        self.locationId = Int64(character.locationId ?? 0)
+    }
+}
